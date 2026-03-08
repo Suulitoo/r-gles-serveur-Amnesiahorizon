@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - Amnesia Horizon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-yellow: #ffff00;
+            --neon-pink: #ff00ff;
+            --neon-cyan: #00ffff;
+            --neon-green: #00ff00;
+            --neon-red: #ff0000;
+            --neon-purple: #9d00ff;
+            --neon-orange: #ff8800;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(255, 255, 255, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-purple); /* plus de violet dans les particules */
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(157, 0, 255, 0.04) 1px, transparent 1px), /* violet subtil */
+                linear-gradient(90deg, rgba(157, 0, 255, 0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(157, 0, 255, 0.2); /* violet en bordure */
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            padding: 5px 0;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--neon-purple);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .mini-game-badge {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            animation: glow 2s infinite;
+            border: 2px solid transparent;
+        }
+
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 0 0 10px rgba(157, 0, 255, 0.6);
+                border-color: rgba(157, 0, 255, 0.6);
+            }
+            50% { 
+                box-shadow: 0 0 25px rgba(255, 0, 255, 0.9);
+                border-color: var(--neon-pink);
+            }
+        }
+
+        .mini-game-badge::before {
+            content: '🎮';
+            margin-right: 8px;
+        }
+
+        .mini-game-badge:hover {
+            transform: scale(1.05);
+            color: #fff;
+        }
+
+        .support-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 140px 20px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-title {
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 4.2rem);
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 30px rgba(157, 0, 255, 0.4);
+            letter-spacing: 0.8px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 50px;
+            opacity: 0.9;
+            color: var(--neon-purple);
+        }
+
+        .support-channels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .support-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(157, 0, 255, 0.3); /* violet plus présent */
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(157, 0, 255, 0.2);
+        }
+
+        .support-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .support-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-purple);
+            box-shadow: 0 20px 40px rgba(157, 0, 255, 0.3);
+        }
+
+        .support-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .support-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--neon-purple);
+            text-shadow: 0 0 15px rgba(157, 0, 255, 0.5);
+        }
+
+        .support-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-purple);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            text-shadow: 0 0 10px rgba(157, 0, 255, 0.4);
+        }
+
+        .support-card p {
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .status-online { 
+            background: rgba(0, 255, 0, 0.25); 
+            color: var(--neon-green); 
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 12px rgba(0, 255, 0, 0.4);
+        }
+        .status-busy { 
+            background: rgba(255, 136, 0, 0.25); 
+            color: var(--neon-orange); 
+            border: 1px solid var(--neon-orange);
+            box-shadow: 0 0 12px rgba(255, 136, 0, 0.4);
+        }
+        .status-offline { 
+            background: rgba(255, 0, 0, 0.25); 
+            color: var(--neon-red); 
+            border: 1px solid var(--neon-red);
+            box-shadow: 0 0 12px rgba(255, 0, 0, 0.4);
+        }
+
+        .faq-section {
+            margin: 80px 0;
+        }
+
+        .faq-title {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-align: center;
+            font-size: 2.2rem;
+            text-shadow: 0 0 15px rgba(157, 0, 255, 0.4);
+        }
+
+        .faq-item {
+            background: var(--card-bg);
+            border: 1px solid rgba(157, 0, 255, 0.25);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: var(--neon-purple);
+            box-shadow: 0 10px 25px rgba(157, 0, 255, 0.25);
+        }
+
+        .faq-question {
+            padding: 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: rgba(157, 0, 255, 0.08);
+            transition: all 0.3s;
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.8rem;
+            color: var(--neon-purple);
+            transition: transform 0.3s;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-item.active .faq-question {
+            background: rgba(157, 0, 255, 0.15);
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.8;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 25px;
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .faq-answer code {
+            background: rgba(157, 0, 255, 0.15);
+            padding: 3px 8px;
+            border-radius: 5px;
+            color: var(--neon-purple);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Formulaire ticket avec plus de violet/rose */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--neon-purple);
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(157, 0, 255, 0.08);
+            border: 1px solid rgba(157, 0, 255, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(157, 0, 255, 0.35);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        select option {
+            background: #0a0a0f;
+            color: #fff;
+        }
+
+        .priority-select {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .priority-option {
+            flex: 1;
+            min-width: 140px;
+            padding: 20px;
+            border: 2px solid rgba(157, 0, 255, 0.3);
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(157, 0, 255, 0.05);
+        }
+
+        .priority-option:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-purple);
+            box-shadow: 0 10px 25px rgba(157, 0, 255, 0.3);
+        }
+
+        .priority-option.selected {
+            border-color: var(--neon-purple);
+            background: rgba(157, 0, 255, 0.15);
+            box-shadow: 0 0 20px rgba(157, 0, 255, 0.4);
+        }
+
+        .priority-option.low.selected { border-color: var(--neon-green); background: rgba(0, 255, 0, 0.15); }
+        .priority-option.medium.selected { border-color: var(--neon-yellow); background: rgba(255, 255, 0, 0.15); }
+        .priority-option.high.selected { border-color: var(--neon-red); background: rgba(255, 0, 0, 0.15); }
+
+        .priority-option div:first-child {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--neon-purple);
+        }
+
+        .priority-option div:nth-child(2) {
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 5px;
+            color: var(--neon-pink);
+        }
+
+        .priority-option small {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #000;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-yellow));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(157, 0, 255, 0.4);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(157, 0, 255, 0.6);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(157, 0, 255, 0.15);
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--neon-purple);
+        }
+
+        .creator-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            background: linear-gradient(90deg, #e203ff, #e28903);
+            color: #00f7ff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(157, 0, 255, 0.5);
+            z-index: 999;
+            transition: all 0.3s;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .creator-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(157, 0, 255, 0.8);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(157, 0, 255, 0.9);
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 10000;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: rgba(255, 0, 0, 0.9);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { gap: 15px; }
+            .nav-links a:not(.mini-game-badge) { display: none; }
+            .page-title { font-size: 2rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .priority-option { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles-container" id="particles"></div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <a href="index.html" class="logo">AMNESIA HORIZON</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="regles.html">Règles</a></li>
+            <li><a href="minijeux.html" class="mini-game-badge">MINI-JEU</a></li>
+            <li><a href="support.html" class="active">Support</a></li>
+        </ul>
+    </nav>
+
+    <div class="support-container">
+        <h1 class="page-title">🆘 CENTRE D'AIDE</h1>
+        <p class="section-subtitle">
+            Une question ? Un problème ? Notre équipe est là pour vous aider !
+        </p>
+
+        <div class="support-channels">
+            <div class="support-card">
+                <div class="support-icon">👑</div>
+                <h3>Contacter le fondateur</h3>
+                <p>Réponse sous 48h</p>
+                
+            </div>
+            
+            <div class="support-card">
+                <div class="support-icon">🪖</div>
+                <h3>contacter un staff</h3>
+                <p>Réponse sous 48h</p>
+                
+            </div>
+        </div>
+
+        <div class="support-card">
+                <div class="support-icon">🧾</div>
+                <h3>envoyer un ticket sur le discord (salon #ticket)</h3>
+                <p>Réponse sous 48h</p>
+                
+            </div>
+        </div>
+
+           <!-- FAQ -->
+        <div class="faq-section">
+            <h2 class="faq-title"> QUESTIONS FRÉQUENTES❓</h2>
+
+            
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Je n'ai pas reçu mes coins après achat, que faire ?
+                </div>
+                <div class="faq-answer">
+                    <p>1.Ne t'inquiète pas ! Les livraisons se font manuellement sous 24-72h maximum. Si après ce délai tu n'as toujours rien reçu :<br>
+                       Si tu as un doute avant de payer quoi que ce soit contacte un staff , il t'aidera
+                       2.⚠️Penses a prendre des screens apres le paiement⚠️</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Comment devenir policier / EMS / Mécanicien ?
+                </div>
+                <div class="faq-answer">
+                    <p>Les whitelists métiers se passent sur Discord :<br>
+                       1. Rejoins notre Discord<br>
+                       2. Va dans le salon #whitelist-metiers<br>
+                       3. Lis les prérequis et remplis le formulaire<br>
+                       4. Attends la réponse du responsable (délai : 48-72h)</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Mon jeu crash, comment régler ça ?
+                </div>
+                <div class="faq-answer">
+                    <p>Essaye ces solutions :<br>
+                       1. Vérifie que ton GTA V est à jour<br>
+                       2. Supprime le dossier cache de FiveM (AppData/Local/FiveM)<br>
+                       3. Désactive ton antivirus temporairement<br>
+                       4. Mets à jour tes pilotes graphiques<br>
+                       Si le problème persiste, ouvre un ticket avec un screenshot de l'erreur.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Puis-je avoir un remboursement ?
+                </div>
+                <div class="faq-answer">
+                    <p>Comme indiqué sur le site d'achat de coins, aucun remboursement ne sera effectué, sauf cas exceptionnel.</p>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+        <!-- Ton formulaire ticket ici (je l'ai laissé tel quel, mais il prend maintenant les couleurs violet/rose) -->
+
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="index.html">Accueil</a>
+            <a href="regles.html">Règles</a>
+            <a href="minijeux.html">Mini-Jeux</a>
+            <a href="support.html">Support</a>
+            <a href="https://discord.gg/YU2se8evDe" target="_blank">Discord</a>
+        </div>
+        <p style="color: rgba(255,255,255,0.4);">
+            © 2026 Amnesia Horizon - Serveur RP FiveM | Support disponible 7j/7 de 14h à 02h
+        </p>
+    </footer>
+
+    <div class="toast" id="toast">Message</div>
+
+    <button class="creator-btn" onclick="window.open('https://suulitoo.github.io/mes-liens-social-clean/', '_blank')">
+        Créé par LORENZO CARTER
+    </button>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                const colors = ['var(--neon-purple)', 'var(--neon-pink)', 'var(--neon-cyan)', 'var(--neon-yellow)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                container.appendChild(particle);
+            }
+        }
+
+        function toggleFaq(element) {
+            const item = element.parentElement;
+            const wasActive = item.classList.contains('active');
+            document.querySelectorAll('.faq-item').forEach(faq => faq.classList.remove('active'));
+            if (!wasActive) item.classList.add('active');
+        }
+
+        // Ton script pour le formulaire ticket (submitTicket, showToast, etc.) reste ici
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+        });
+    </script>
+</body>
+</html>

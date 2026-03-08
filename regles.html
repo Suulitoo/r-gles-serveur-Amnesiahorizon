@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Règles - Amnesia Horizon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-yellow: #ffff00;
+            --neon-pink: #ff00ff;
+            --neon-cyan: #00ffff;
+            --neon-green: #00ff00;
+            --neon-red: #ff0000;
+            --neon-purple: #9d00ff;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+            }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            padding: 5px 0;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--neon-cyan);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .mini-game-badge {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            animation: glow 2s infinite;
+            border: 2px solid transparent;
+        }
+
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 0 0 10px rgba(157, 0, 255, 0.5);
+                border-color: rgba(255, 0, 255, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+                border-color: var(--neon-pink);
+            }
+        }
+
+        .mini-game-badge::before {
+            content: '🎮';
+            margin-right: 8px;
+        }
+
+        .mini-game-badge:hover {
+            transform: scale(1.05);
+            color: #fff;
+        }
+
+        .rules-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 140px 20px 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-title {
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 4.2rem);
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 30px rgba(255,255,0,0.35);
+            letter-spacing: 0.8px;
+        }
+
+        .important-box {
+            background: linear-gradient(135deg, rgba(255,165,0,0.4), rgba(255,0,255,0.4));
+            border: 3px solid var(--neon-pink);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 50px 0;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255,0,255,0.5);
+        }
+
+        .important-box h3 {
+            color: var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .toc {
+            background: rgba(0,0,0,0.5);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 50px;
+            border: 2px solid var(--neon-cyan);
+        }
+
+        .toc h2 {
+            color: var(--neon-yellow);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .toc-list {
+            counter-reset: item;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc-list li {
+            counter-increment: item;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+
+        .toc-list li::before {
+            content: counter(item) ".";
+            color: var(--neon-yellow);
+            font-weight: bold;
+            margin-right: 15px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .toc-list li a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc-list li a:hover {
+            color: var(--neon-cyan);
+        }
+
+        .rule-category {
+            margin-bottom: 50px;
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--neon-cyan);
+        }
+
+        .rule-category h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-yellow);
+            font-size: 2rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--neon-pink);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .rule-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rule-list li {
+            background: rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid var(--neon-cyan);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rule-list li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow), var(--neon-cyan));
+        }
+
+        .rule-list li:hover {
+            background: rgba(0,0,0,0.6);
+            transform: translateX(15px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0,255,255,0.3);
+        }
+
+        .rule-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-yellow));
+            color: black;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: 900;
+            margin-right: 20px;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(255,255,0,0.5);
+        }
+
+        .sanction {
+            display: inline-block;
+            background: rgba(255,0,0,0.3);
+            color: #ff4444;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 15px;
+            border: 2px solid #ff4444;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255,68,68,0.5);
+        }
+
+        .sub-rule {
+            margin-left: 50px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 10px;
+            border-left: 3px solid var(--neon-yellow);
+        }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--neon-cyan);
+        }
+
+        .creator-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            background: linear-gradient(90deg, #e203ff, #e28903);
+            color: #00f7ff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 153, 255, 0.5);
+            z-index: 999;
+            transition: all 0.3s;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .creator-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 153, 255, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+            
+            .nav-links {
+                gap: 15px;
+            }
+            
+            .nav-links a:not(.mini-game-badge) {
+                display: none;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .rule-category {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles-container" id="particles"></div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <a href="index.html" class="logo">AMNESIA HORIZON</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="regles.html" class="active">Règles</a></li>
+            <li><a href="minijeux.html" class="mini-game-badge">MINI-JEU</a></li>
+            <li><a href="support.html">Support</a></li>
+        </ul>
+    </nav>
+
+    <div class="rules-container">
+        <h1 class="page-title">📜 RÈGLEMENT COMPLET DU SERVEUR</h1>
+        
+        <div class="important-box">
+            <h3>⚠️ AVERTISSEMENT IMPORTANT</h3>
+            <p>Le non-respect de ces règles entraînera des sanctions allant du simple avertissement au bannissement permanent. 
+            En vous connectant au serveur, vous acceptez automatiquement ce règlement. Tout abus sera sévèrement puni.</p>
+        </div>
+
+        <div class="toc">
+            <h2>Sommaire</h2>
+            <ul class="toc-list">
+                <li><a href="#rp-general">1. Règles de Roleplay (RP)</a></li>
+                <li><a href="#comportement">2. Règles de Comportement</a></li>
+                <li><a href="#vehicules">3. Règles Véhicules & Conduite</a></li>
+                <li><a href="#metiers">4. Règles Métiers & Organisations</a></li>
+                <li><a href="#crimes">5. Règles Criminelles</a></li>
+                <li><a href="#technique">6. Règles Techniques</a></li>
+                <li><a href="#ooc">7. Règles OOC/HRP/Discord</a></li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="rp-general">
+            <h2><span>🎭</span> RÈGLES DE ROLEPLAY (RP)</h2>
+            <ul class="rule-list">
+                <li>
+                    <span class="rule-number">1</span>
+                    <strong>Respect du Fear RP :</strong> Votre personnage doit avoir peur pour sa vie dans des situations dangereuses (arme pointée, infériorité numérique, chute, etc.). Coopérez pour préserver votre vie. <span class="sanction">Ban 1-7 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">2</span>
+                    <strong>Interdiction du Power Gaming :</strong> Actions irréalistes ou impossibles (tomber de 5m sans dégât, ignorer blessures). <span class="sanction">Avertissement / Ban 3 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">3</span>
+                    <strong>Interdiction du Meta Gaming :</strong> Utiliser infos OOC (Discord, stream, HRP) en IC. <span class="sanction">Ban 7-14 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">4</span>
+                    <strong>Force RP interdite :</strong> Forcer un scénario sans consentement (torture prolongée, etc.). <span class="sanction">Ban 3-5 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">5</span>
+                    <strong>Revenge Kill (RK) :</strong> Tuer pour vengeance sans nouveau RP (moins de 30min). <span class="sanction">Ban 2-5 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">6</span>
+                    <strong>Combat Logging :</strong> Déconnexion pendant scène RP/combat. <span class="sanction">Ban 5-7 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">7</span>
+                    <strong>No-Fair RP :</strong> Refuser la défaite, toujours gagner (WinRP). <span class="sanction">Avertissement / Ban</span>
+                </li>
+                <li>
+                    <span class="rule-number">8</span>
+                    <strong>Fail RP :</strong> Casser le réalisme (parler HRP en scène, actions absurdes). <span class="sanction">Avertissement</span>
+                </li>
+                <li>
+                    <span class="rule-number">9</span>
+                    <strong>Mass RP interdit :</strong> Actions massives dans zones publiques sans justification. <span class="sanction">Ban 1 jour</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="comportement">
+            <h2><span>💬</span> RÈGLES DE COMPORTEMENT</h2>
+            <ul class="rule-list">
+                <li>
+                    <span class="rule-number">10</span>
+                    <strong>Respect obligatoire :</strong> Pas d'insultes racistes, homophobes, discriminatoires (sauf RP consenti). <span class="sanction">Ban permanent</span>
+                </li>
+                <li>
+                    <span class="rule-number">11</span>
+                    <strong>Free Kill (FK/RDM) interdit :</strong> Tuer sans raison RP. Toujours initier une scène. <span class="sanction">Ban 3-14 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">12</span>
+                    <strong>Zones Safe :</strong> Commissariats, hôpitaux, spawns : pas d'actions criminelles. <span class="sanction">Ban 1-3 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">13</span>
+                    <strong>Pas d'intervention extérieure :</strong> Ne pas intervenir dans une scène sans lien. <span class="sanction">Avertissement / Ban</span>
+                </li>
+                <li>
+                    <span class="rule-number">14</span>
+                    <strong>Tir à vue interdit :</strong> Sauf Oil Rig. Priorisez les scènes verbales. <span class="sanction">Ban 2 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">15</span>
+                    <strong>AFK sur scène interdite :</strong> Pas d'AFK pendant actes criminels ou points chauds. <span class="sanction">Ban 1 jour</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="vehicules">
+            <h2><span>🚗</span> RÈGLES VÉHICULES & CONDUITE</h2>
+            <ul class="rule-list">
+                <li>
+                    <span class="rule-number">16</span>
+                    <strong>VDM (Vehicle Deathmatch) interdit :</strong> Utiliser véhicule comme arme sans RP (percuter piétons, bloquer hôpitaux). <span class="sanction">Ban 1-7 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">17</span>
+                    <strong>Conduite RP :</strong> Respectez codes route sauf fuite. Pas de kamikaze, sauts irréalistes, Pit abusif. <span class="sanction">Avertissement / Amende / Mort RP</span>
+                </li>
+                <li class="sub-rule">
+                    <strong>Avec pneus crevés :</strong> 1 pneu: <100km/h ; 2+: arrêter dans 100m.
+                </li>
+                <li>
+                    <span class="rule-number">18</span>
+                    <strong>Drive-by limité :</strong> Seulement Oil Rig ou RP justifié. <span class="sanction">Ban 1 jour</span>
+                </li>
+                <li>
+                    <span class="rule-number">19</span>
+                    <strong>Véhicules aériens :</strong> Pas de vol bas en ville, pas d'atterrissage centre-ville. <span class="sanction">Avertissement</span>
+                </li>
+                <li>
+                    <span class="rule-number">20</span>
+                    <strong>Pas de transport abusif :</strong> Pas de personne en moto coffre, ou survol abusif. <span class="sanction">Ban 1 jour</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="metiers">
+            <h2><span>🏢</span> RÈGLES MÉTIERS & ORGANISATIONS</h2>
+            <ul class="rule-list">
+                <li>
+                    <span class="rule-number">21</span>
+                    <strong>Corruption :</strong> Crédible et rare pour Police/EMS. Abus = retrait whitelist. <span class="sanction">Retrait / Ban</span>
+                </li>
+                <li>
+                    <span class="rule-number">22</span>
+                    <strong>Territoires/Gangs :</strong> Max 3 gangs/territoire. Guerres déclarées Discord staff. Raids QG: 1h min, tir sommation. <span class="sanction">Reset gang</span>
+                </li>
+                <li>
+                    <span class="rule-number">23</span>
+                    <strong>Entreprises :</strong> Actives, salaires hebdo, 2 soirées/semaine, véhicules adaptés. <span class="sanction">Wipe perso</span>
+                </li>
+                <li>
+                    <span class="rule-number">24</span>
+                    <strong>Police/EMS :</strong> Interaction verbale obligatoire (/do blessures), respecter arrêts EMS. <span class="sanction">Avertissement</span>
+                </li>
+                <li>
+                    <span class="rule-number">25</span>
+                    <strong>Groupes illégaux :</strong> Max 5 sans validation, focus RP constructif pas armes/argent. <span class="sanction">Dissolution</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="crimes">
+            <h2><span>🔫</span> RÈGLES CRIMINELLES</h2>
+            <ul class="rule-list">
+                <li>
+                    <span class="rule-number">26</span>
+                    <strong>Braquages :</strong> 1 banque/2h, 4+ policiers min. Attendre 7min supérettes. Planifiez équipe, rôles clairs. <span class="sanction">Ban 1-3 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">27</span>
+                    <strong>Prise d'otage :</strong> Respect, pas torture sans OOC consent. Interaction verbale. <span class="sanction">Ban 3-7 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">28</span>
+                    <strong>Règlement de comptes :</strong> Verbal obligatoire, pas balle directe. <span class="sanction">Ban 2 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">29</span>
+                    <strong>Transactions illégales :</strong> Pas d'argent/objets entre joueurs hors RP. <span class="sanction">Saisie / Ban permanent</span>
+                </li>
+                <li>
+                    <span class="rule-number">30</span>
+                    <strong>Armes police :</strong> Interdit possession civile, demander dépôt. <span class="sanction">Ban 1 jour</span>
+                </li>
+                <li>
+                    <span class="rule-number">31</span>
+                    <strong>Pas illégal près reboots :</strong> 30min avant/après. <span class="sanction">Annulation / Ban</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="technique">
+            <h2><span>💻</span> RÈGLES TECHNIQUES</h2>
+            <ul class="rule-list">
+                <li>
+                    <span class="rule-number">32</span>
+                    <strong>Mods/Cheats interdits :</strong> Tout hack/script externe. <span class="sanction">Ban permanent + blacklist</span>
+                </li>
+                <li>
+                    <span class="rule-number">33</span>
+                    <strong>Bug Abuse :</strong> Signalez, n'exploitez pas. <span class="sanction">Ban 7 jours</span>
+                </li>
+                <li>
+                    <span class="rule-number">34</span>
+                    <strong>Double compte :</strong> 1 seul Steam/FiveM/personne. <span class="sanction">Ban des deux</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="rule-category" id="ooc">
+            <h2><span>📱</span> RÈGLES OOC/HRP/DISCORD</h2>
+            <ul class="rule-list">
+                <ul class="rule-list">
+    <li>
+        <span class="rule-number">35</span>
+        <strong>Noms RP :</strong> Obligatoire Steam/Discord. Pas HRP en RP. <span class="sanction">Avertissement</span>
+    </li>
+    <li>
+        <span class="rule-number">36</span>
+        <strong>Le /ooc (chat OOC) est réservé à des choses neutres :</strong><br>
+        <strong>Utilisations autorisées :</strong>
+        <ul style="margin: 10px 0 10px 30px; list-style: disc; color: rgba(255,255,255,0.85);">
+            <li>« Désolé je lag 2 sec »</li>
+            <li>« Faut AFK 1 min pour les pompiers »</li>
+            <li>« Peux-tu répéter stp ? »</li>
+        </ul>
+        <strong>Utilisations interdites (sanction immédiate) :</strong>
+        <ul style="margin: 10px 0 0 30px; list-style: disc; color: rgba(255,68,68,0.9);">
+            <li>Insulter quelqu’un</li>
+            <li>Parler de la vraie vie (« ma meuf m’appelle j’dois y aller »)</li>
+            <li>Demander des choses meta (« t’as combien de balles ? »)</li>
+        </ul>
+        <span class="sanction">Avertissement / Mute / Ban Discord</span>
+    </li>
+    <li>
+        <span class="rule-number">37</span>
+        <strong>Discord RP :</strong> Invite staff admin pour validation. Pas vocal RP sauf jeu. Pas pub/flood. <span class="sanction">Ban Discord</span>
+    </li>
+    <li>
+        <span class="rule-number">38</span>
+        <strong>Pas de harcèlement staff :</strong> Pas ping/MP sans autorisation. <span class="sanction">Mute / Ban</span>
+    </li>
+    <li>
+        <span class="rule-number">39</span>
+        <strong>Langage HRP :</strong> Pas "dans ma tête", souper etc. en scène. <span class="sanction">Avertissement</span>
+    </li>
+</ul>
+
+    <footer>
+        <div class="footer-links">
+            <a href="index.html">Accueil</a>
+            <a href="regles.html">Règles</a>
+            <a href="minijeux.html">Mini-Jeux</a>
+            <a href="support.html">Support</a>
+            <a href="https://discord.gg/YU2se8evDe" target="_blank">Discord</a>
+        </div>
+        <p style="color: rgba(255,255,255,0.4);">
+            © 2026 Amnesia Horizon - Serveur RP FiveM | Support disponible 7j/7 de 14h à 02h
+        </p>
+    </footer>
+
+    <button class="creator-btn" onclick="window.open('https://suulitoo.github.io/mes-liens-social-clean/', '_blank')">
+        Créé par LORENZO CARTER
+    </button>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                const colors = ['var(--neon-cyan)', 'var(--neon-pink)', 'var(--neon-yellow)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                container.appendChild(particle);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            
+            // Smooth scroll pour le sommaire
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

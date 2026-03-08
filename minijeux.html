@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Jeux - Amnesia Horizon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-yellow: #ffff00;
+            --neon-pink: #ff00ff;
+            --neon-cyan: #00ffff;
+            --neon-green: #00ff00;
+            --neon-red: #ff0000;
+            --neon-orange: #ff8800;
+            --neon-purple: #9d00ff;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            padding: 5px 0;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--neon-cyan);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .mini-game-badge {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            animation: glow 2s infinite;
+            border: 2px solid transparent;
+        }
+
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 0 0 10px rgba(157, 0, 255, 0.5);
+                border-color: rgba(255, 0, 255, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+                border-color: var(--neon-pink);
+            }
+        }
+
+        .mini-game-badge::before {
+            content: '🎮';
+            margin-right: 8px;
+        }
+
+        .mini-game-badge:hover {
+            transform: scale(1.05);
+            color: #fff;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 140px 20px 80px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 4.2rem);
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 30px rgba(255,255,0,0.35);
+            letter-spacing: 0.8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--neon-cyan);
+            margin-bottom: 40px;
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .difficulty-menu {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .diff-btn {
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .diff-btn.easy {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0,255,0,0.3);
+        }
+        
+        .diff-btn.medium {
+            border-color: var(--neon-orange);
+            color: var(--neon-orange);
+            box-shadow: 0 0 10px rgba(255,136,0,0.3);
+        }
+        
+        .diff-btn.hard {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+            box-shadow: 0 0 10px rgba(255,0,0,0.3);
+        }
+        
+        .diff-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px currentColor;
+        }
+        
+        .diff-btn.active {
+            background: currentColor;
+            color: black;
+        }
+        
+        .quiz-container {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--neon-pink);
+        }
+        
+        .difficulty-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        
+        .difficulty-badge.easy { background: rgba(0,255,0,0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
+        .difficulty-badge.medium { background: rgba(255,136,0,0.2); color: var(--neon-orange); border: 1px solid var(--neon-orange); }
+        .difficulty-badge.hard { background: rgba(255,0,0,0.2); color: var(--neon-red); border: 1px solid var(--neon-red); }
+        
+        .progress-bar {
+            width: 200px;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink));
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+        
+        .question-counter {
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .question-box {
+            background: rgba(0,0,0,0.4);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--neon-yellow);
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #fff;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(0,255,255,0.2);
+            color: var(--neon-cyan);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .option-btn {
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn:hover:not(.disabled) {
+            background: rgba(0,255,255,0.1);
+            border-color: var(--neon-cyan);
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(0,255,255,0.2);
+        }
+        
+        .option-btn.correct {
+            background: rgba(0,255,0,0.2);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            animation: pulse 0.5s;
+        }
+        
+        .option-btn.incorrect {
+            background: rgba(255,0,0,0.2);
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+            animation: shake 0.5s;
+        }
+        
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .feedback-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+        }
+        
+        .results-container {
+            display: none;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--neon-yellow);
+            border-radius: 20px;
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .score-display {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: conic-gradient(var(--neon-green) 0deg, var(--neon-green) var(--score-deg), rgba(255,255,255,0.1) var(--score-deg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255,255,0,0.3);
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            background: #0c0c0c;
+            border-radius: 50%;
+        }
+        
+        .score-text {
+            position: relative;
+            z-index: 1;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--neon-yellow);
+        }
+        
+        .score-message {
+            font-size: 1.5rem;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+        }
+        
+        .score-rank {
+            display: inline-block;
+            padding: 10px 30px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow));
+            color: black;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .analysis-section {
+            margin-top: 40px;
+        }
+        
+        .analysis-title {
+            color: var(--neon-pink);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        
+        .category-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .category-card {
+            background: rgba(0,0,0,0.4);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid;
+            transition: transform 0.3s;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .category-card.good { border-color: var(--neon-green); }
+        .category-card.medium { border-color: var(--neon-orange); }
+        .category-card.bad { border-color: var(--neon-red); }
+        
+        .category-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .category-score {
+            font-size: 1.3rem;
+        }
+        
+        .category-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .category-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s;
+        }
+        
+        .category-fill.good { background: var(--neon-green); }
+        .category-fill.medium { background: var(--neon-orange); }
+        .category-fill.bad { background: var(--neon-red); }
+        
+        .category-advice {
+            font-size: 0.9rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+        
+        .recommendations {
+            background: rgba(0,255,255,0.1);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .recommendations h3 {
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .rec-list {
+            list-style: none;
+        }
+        
+        .rec-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .rec-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--neon-yellow);
+            font-weight: bold;
+        }
+        
+        .rec-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow));
+            color: black;
+        }
+        
+        .action-btn.secondary {
+            background: transparent;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,255,0,0.3);
+        }
+        
+        .history-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid rgba(255,255,255,0.1);
+        }
+        
+        .history-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .history-item {
+            padding: 15px 20px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 10px;
+            border: 2px solid;
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .history-diff {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .history-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--neon-cyan);
+        }
+
+        .creator-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            background: linear-gradient(90deg, #e203ff, #e28903);
+            color: #00f7ff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 153, 255, 0.5);
+            z-index: 999;
+            transition: all 0.3s;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .creator-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 153, 255, 0.8);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 255, 0, 0.9);
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 10000;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: rgba(255, 0, 0, 0.9);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { gap: 15px; }
+            .nav-links a:not(.mini-game-badge) { display: none; }
+            .page-title { font-size: clamp(2.2rem, 7vw, 3.8rem); }
+            .quiz-container { padding: 25px; }
+        }
+
+        @media (max-width: 600px) {
+            .difficulty-menu { flex-direction: column; }
+            .score-circle { width: 160px; height: 160px; }
+            .score-circle::before { width: 130px; height: 130px; }
+            .score-text { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles-container" id="particles"></div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <a href="index.html" class="logo">AMNESIA HORIZON</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="regles.html">Règles</a></li>
+            <li><a href="minijeux.html" class="mini-game-badge active">MINI-JEU</a></li>
+            <li><a href="support.html">Support</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">🎮 QUIZ RP AMNESIA HORIZON</h1>
+        <p class="subtitle">Testez vos connaissances du règlement et progressez en Roleplay</p>
+
+        <!-- Bouton Lexique placé ici, bien centré -->
+        <div style="text-align: center; margin: 20px 0;">
+            <button onclick="openLexique()" class="action-btn primary" style="padding: 12px 30px; font-size: 1.1rem;">
+                📖 Lexique des mots RP (pour débutants)
+            </button>
+        </div>
+
+        <div class="difficulty-menu" id="menu">
+            <button class="diff-btn easy" onclick="startQuiz('easy')">
+                🟢 FACILE<br>
+                <small>Débutant</small>
+            </button>
+            <button class="diff-btn medium" onclick="startQuiz('medium')">
+                🟠 MOYEN<br>
+                <small>Confirmé</small>
+            </button>
+            <button class="diff-btn hard" onclick="startQuiz('hard')">
+                🔴 DIFFICILE<br>
+                <small>Expert</small>
+            </button>
+        </div>
+
+        <div class="quiz-container" id="quizContainer">
+            <div class="quiz-header">
+                <span class="difficulty-badge" id="diffBadge">FACILE</span>
+                <div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="question-counter" id="questionCounter">Question 1/5</div>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <span class="category-tag" id="categoryTag">RÈGLES DE BASE</span>
+                <div class="question-text" id="questionText">Chargement...</div>
+            </div>
+
+            <div class="options-grid" id="optionsGrid">
+                <!-- Options générées dynamiquement -->
+            </div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div class="score-display">
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-text" id="scoreText">0/5</div>
+                </div>
+                <div class="score-message" id="scoreMessage">Message</div>
+                <div class="score-rank" id="scoreRank">RANG</div>
+            </div>
+
+            <div class="analysis-section">
+                <h2 class="analysis-title">📊 Analyse par Catégorie</h2>
+                <div class="category-breakdown" id="categoryBreakdown">
+                    <!-- Généré dynamiquement -->
+                </div>
+            </div>
+
+            <div class="recommendations" id="recommendations">
+                <h3>💡 Recommandations pour progresser</h3>
+                <ul class="rec-list" id="recList">
+                    <!-- Généré dynamiquement -->
+                </ul>
+            </div>
+
+            <!-- Section historique commentée (tu peux la supprimer si tu veux) -->
+            <!--
+            <div class="history-section" id="historySection" style="display: none;">
+                <h2 class="analysis-title">📈 Votre Progression</h2>
+                <div class="history-grid" id="historyGrid">
+                    <!-- Historique -->
+                </div>
+            </div>
+            -->
+
+            <div class="action-buttons">
+                <button class="action-btn primary" onclick="resetQuiz()">
+                    🔄 Rejouer
+                </button>
+                <a href="regles.html" class="action-btn secondary">
+                    📜 Voir les règles
+                </a>
+            </div>
+        </div>
+
+        <!-- La modale Lexique placée ici (à la fin du container) -->
+        <div id="lexiqueModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+            <div style="background:rgba(20,20,30,0.95); border:2px solid var(--neon-purple); border-radius:20px; max-width:800px; width:90%; max-height:85vh; overflow-y:auto; padding:30px; color:#fff; position:relative; box-shadow:0 0 40px rgba(157,0,255,0.5);">
+                <button onclick="closeLexique()" style="position:absolute; top:15px; right:20px; background:transparent; border:none; color:var(--neon-red); font-size:2rem; cursor:pointer;">×</button>
+                
+                <h2 style="text-align:center; color:var(--neon-purple); margin-bottom:25px; text-shadow:0 0 15px rgba(157,0,255,0.5);">📖 Lexique RP pour débutants</h2>
+                
+                <div style="display:grid; gap:18px;">
+                    <div style="background:rgba(157,0,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-purple);">
+                        <strong style="color:var(--neon-cyan);">Fear RP</strong> : Avoir peur pour sa vie quand c’est réaliste (arme sur toi, infériorité numérique, etc.). Tu dois coopérer, pas jouer les héros. Ne pas le faire = sanction.
+                    </div>
+                    <div style="background:rgba(255,0,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-pink);">
+                        <strong style="color:var(--neon-yellow);">VDM (Vehicle Deathmatch)</strong> : Utiliser une voiture comme arme (percuter exprès, bloquer sans raison RP). Interdit, sanction lourde.
+                    </div>
+                    <div style="background:rgba(0,255,0,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-green);">
+                        <strong style="color:var(--neon-cyan);">Meta Gaming</strong> : Utiliser des infos que ton perso ne peut pas savoir (Twitch, Discord, YouTube, amis en vocal). Très sanctionné.
+                    </div>
+                    <div style="background:rgba(255,136,0,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-orange);">
+                        <strong style="color:var(--neon-orange);">Power Gaming</strong> : Faire des actions impossibles ou irréalistes (tomber de 5m sans dégât, ignorer une blessure grave). Interdit.
+                    </div>
+                    <div style="background:rgba(255,0,0,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-red);">
+                        <strong style="color:var(--neon-red);">Combat Logging</strong> : Se déconnecter pendant une scène RP ou un combat pour éviter les conséquences. Ban quasi systématique.
+                    </div>
+                    <div style="background:rgba(157,0,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-purple);">
+                        <strong style="color:var(--neon-purple);">No Value</strong> : Ne pas donner de valeur à sa vie ou à celle des autres (mourir sans raison, tuer sans RP). Manque de respect du RP.
+                    </div>
+                    <div style="background:rgba(0,255,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-cyan);">
+                        <strong style="color:var(--neon-cyan);">Fail RP</strong> : Casser le réalisme (parler OOC en scène, actions absurdes, ignorer la logique). Sanction possible.
+                    </div>
+                    <div style="background:rgba(255,255,0,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-yellow);">
+                        <strong style="color:var(--neon-yellow);">Revenge Kill (RK)</strong> : Tuer quelqu’un pour se venger d’une mort précédente sans nouveau RP (délai souvent 30 min minimum). Interdit.
+                    </div>
+                    <div style="background:rgba(255,0,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-pink);">
+                        <strong style="color:var(--neon-pink);">Free Kill / RDM</strong> : Tuer sans aucune raison RP (Random Deathmatch). Une des pires fautes, ban long.
+                    </div>
+                    <div style="background:rgba(157,0,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--neon-purple);">
+                        <strong style="color:var(--neon-purple);">OOC (Out Of Character)</strong> : Tout ce qui concerne le joueur et non le personnage. À éviter au maximum en jeu.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="index.html">Accueil</a>
+            <a href="regles.html">Règles</a>
+            <a href="minijeux.html">Mini-Jeux</a>
+            <a href="support.html">Support</a>
+            <a href="https://discord.gg/YU2se8evDe" target="_blank">Discord</a>
+        </div>
+        <p style="color: rgba(255,255,255,0.4); margin-top: 20px;">
+            © 2026 Amnesia Horizon - Serveur RP FiveM | Support disponible 7j/7 de 14h à 02h
+        </p>
+    </footer>
+
+    <div class="toast" id="toast">Message</div>
+
+    <button class="creator-btn" onclick="window.open('https://suulitoo.github.io/mes-liens-social-clean/', '_blank')">
+        Créé par LORENZO CARTER
+    </button>
+
+    <script>
+        // Créer particules (synchronisé avec les autres pages)
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                const colors = ['var(--neon-cyan)', 'var(--neon-pink)', 'var(--neon-yellow)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                container.appendChild(particle);
+            }
+        }
+
+        // Données du quiz (10 questions par difficulté)
+        const quizData = {
+            easy: [
+                { q: "Quelle est la règle la plus importante du Fear RP ?", options: ["Fuir à tout prix", "Coopérer quand sa vie est menacée", "Se battre même à 1 contre 5", "Appeler ses amis en vocal"], correct: 1, category: "Fear RP" },
+                { q: "Que signifie VDM ?", options: ["Vehicle Drive Mode", "Vehicle Deathmatch", "Very Dangerous Move", "Virtual Driving Method"], correct: 1, category: "Véhicules" },
+                { q: "Dans une zone safe (hôpital, commissariat), que peut-on faire ?", options: ["Tirer si provoqué", "Aucune action criminelle", "Kidnapper discrètement", "Voler une voiture garée"], correct: 1, category: "Zones Safe" },
+                { q: "Le Free Kill (FK) c'est :", options: ["Tuer sans raison RP", "Tuer pendant une guerre", "Tuer en légitime défense", "Tuer pendant un braquage"], correct: 0, category: "Comportement" },
+                { q: "Le Combat Logging c'est :", options: ["Se battre en zone de guerre", "Se déconnecter pendant une scène", "Utiliser des logs pour tricher", "Combattre avec un journal"], correct: 1, category: "Technique" },
+                { q: "Power Gaming = ?", options: ["Actions réalistes", "Actions impossibles ou irréalistes", "Utiliser Discord en RP", "Respecter les blessures"], correct: 1, category: "Power Gaming" },
+                { q: "Meta Gaming = ?", options: ["Utiliser infos OOC en IC", "Parler en vocal RP", "Respecter le Fear RP", "Faire des braquages"], correct: 0, category: "Meta Gaming" },
+                { q: "Revenge Kill (RK) est autorisé ?", options: ["Oui immédiatement", "Non avant 30 min minimum", "Oui après 1h", "Oui si le mec t'a tué 2 fois"], correct: 1, category: "Revenge Kill" },
+                { q: "En zone safe, peut-on faire un drive-by ?", options: ["Oui si c'est RP", "Non jamais", "Oui si c'est discret", "Oui si la police est absente"], correct: 1, category: "Zones Safe" },
+                { q: "Le No Value c'est :", options: ["Ne pas respecter le RP", "Trop de RP", "Trop d'argent", "Trop de kills"], correct: 0, category: "Comportement" }
+            ],
+            medium: [
+                { q: "Tu es seul, désarmé, braqué par un joueur armé. Que fais-tu ?", options: ["Tu tentes de le désarmer", "Tu lèves les mains et coopères", "Tu fuis en courant", "Tu appelles tes potes en vocal"], correct: 1, category: "Fear RP" },
+                { q: "Tu tombes d'un toit de 5 mètres. Que dois-tu RP ?", options: ["Rien, je continue", "Boiter légèrement", "Fracture + appel EMS", "Je me relève et cours"], correct: 2, category: "Power Gaming" },
+                { q: "Tu vois sur Discord qu'un mec va te braquer. En jeu tu :", options: ["Prépares une embuscade", "Changes de spot 'par hasard'", "Ignores l'info", "Appelles tes amis pour te protéger"], correct: 2, category: "Meta Gaming" },
+                { q: "Tu es mort il y a 10 min. Tu revois ton tueur. Tu :", options: ["Le tues pour vengeance", "L'ignores complètement", "Initie une nouvelle scène", "L'insultes en OOC"], correct: 2, category: "Revenge Kill" },
+                { q: "Combien de policiers minimum pour un braquage de banque ?", options: ["2", "4", "6", "Aucun"], correct: 1, category: "Criminalité" },
+                { q: "Tu conduis avec 2 pneus crevés. Que fais-tu ?", options: ["Tu continues", "Ralentis < 100 km/h", "Arrête dans les 100m", "Cherches un mécano"], correct: 2, category: "Véhicules" },
+                { q: "Un otage est torturé. Tu peux :", options: ["Résister héroïquement", "Coopérer ou mourir RP si trop intense", "Te déconnecter", "Appeler police en OOC"], correct: 1, category: "Force RP" },
+                { q: "Tu vois un civil avec une arme de police. En tant que flic tu :", options: ["La gardes", "La saisis et déposes au comico", "L'ignores", "La vends"], correct: 1, category: "Corruption" },
+                { q: "Ton gang veut déclarer la guerre. Procédure ?", options: ["Tirer sur tous les vus", "Déclaration Discord staff + 1h prep", "Attaquer leur QG", "Envoyer SMS menaçant"], correct: 1, category: "Gangs" },
+                { q: "Un bug duplique de l'argent. Tu :", options: ["Demande comment faire", "Signales discrètement", "L'ignores", "Profites aussi"], correct: 1, category: "Bug Abuse" }
+            ],
+            hard: [
+                { q: "Tu es otage et torturé (RP). Tu peux :", options: ["Résister sans parler", "Coopérer ou mourir RP (consentement OOC)", "Te déconnecter 'par erreur'", "Appeler police discrètement"], correct: 1, category: "Force RP" },
+                { q: "Tu es EMS. Un flic te menace pour soigner son ami criminel d'abord. Tu :", options: ["Obéis par peur", "Refuses, priorité aux graves", "Appelles staff", "Soignes puis dénonces"], correct: 1, category: "Métiers" },
+                { q: "Tu vois un ami se faire kidnapper. Tu :", options: ["Interviens direct", "Appelles police et suis discrètement", "Tires sans sommation", "Bloques leur véhicule"], correct: 1, category: "Intervention" },
+                { q: "Négociation otage échoue. Tu es policier. Tu :", options: ["Rentres en force", "Tentes une dernière approche verbale", "Tires à vue", "Abandonnes l'otage"], correct: 1, category: "Négociation" },
+                { q: "Braquage de banque. Combien de temps entre deux braquages ?", options: ["30 min", "1h", "2h", "Aucun délai"], correct: 2, category: "Criminalité" },
+                { q: "Tu as une info OOC via stream Twitch. Tu :", options: ["L'utilises en RP", "L'ignores totalement", "En parles en /ooc", "Demande confirmation au streamer"], correct: 1, category: "Meta Gaming" },
+                { q: "Tu es policier. Un civil a une arme volée police. Tu :", options: ["La saisis et gardes", "La saisis et déposes", "L'ignores", "La vend au marché noir"], correct: 1, category: "Corruption" },
+                { q: "Guerre de gangs. Délai de préparation après déclaration ?", options: ["Aucun", "30 min", "1h", "2h"], correct: 2, category: "Gangs" },
+                { q: "Bug d'item dupliqué. Tu :", options: ["Profites", "Signales", "Demande comment", "L'ignores"], correct: 1, category: "Bug Abuse" },
+                { q: "Tu fais un RP de corruption mais c'est trop abusif. C'est :", options: ["Autorisé si RP", "Du Power Gaming", "Du Fail RP", "De la corruption non crédible"], correct: 3, category: "Corruption" }
+            ]
+        };
+
+        // Variables globales
+        let currentDifficulty = '';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let categoryStats = {};
+        let history = JSON.parse(localStorage.getItem('quizHistory')) || {};
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            loadHistory();
+        });
+
+        // Créer particules
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                
+                const colors = ['var(--neon-cyan)', 'var(--neon-pink)', 'var(--neon-yellow)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Démarrer le quiz
+        function startQuiz(difficulty) {
+            currentDifficulty = difficulty;
+            currentQuestions = [...quizData[difficulty]];
+            currentQuestions.sort(() => Math.random() - 0.5);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            categoryStats = {};
+            
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            
+            const badge = document.getElementById('diffBadge');
+            badge.className = 'difficulty-badge ' + difficulty;
+            badge.textContent = difficulty === 'easy' ? 'FACILE' : difficulty === 'medium' ? 'MOYEN' : 'DIFFICILE';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = currentQuestions[currentQuestionIndex];
+            
+            const progress = ((currentQuestionIndex) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('questionCounter').textContent = 
+                `Question ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            
+            document.getElementById('categoryTag').textContent = q.category;
+            document.getElementById('questionText').textContent = q.q;
+            
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            const q = currentQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            
+            buttons[q.correct].classList.add('correct');
+            buttons[q.correct].innerHTML += '<span class="feedback-icon">✅</span>';
+            
+            if (selectedIndex !== q.correct) {
+                buttons[selectedIndex].classList.add('incorrect');
+                buttons[selectedIndex].innerHTML += '<span class="feedback-icon">❌</span>';
+            }
+            
+            if (!categoryStats[q.category]) {
+                categoryStats[q.category] = { total: 0, correct: 0 };
+            }
+            categoryStats[q.category].total++;
+            
+            if (selectedIndex === q.correct) {
+                score++;
+                categoryStats[q.category].correct++;
+            }
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < currentQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+            
+            const total = currentQuestions.length;
+            const percentage = (score / total) * 100;
+            
+            const circle = document.getElementById('scoreCircle');
+            circle.style.setProperty('--score-deg', (percentage * 3.6) + 'deg');
+            document.getElementById('scoreText').textContent = `${score}/${total}`;
+            
+            let message, rank, color;
+            if (percentage >= 80) {
+                message = 'Excellent ! Maîtrise avancée du RP';
+                rank = '👑 EXPERT RP';
+                color = 'var(--neon-green)';
+            } else if (percentage >= 60) {
+                message = 'Bon travail ! Quelques points à revoir';
+                rank = '⭐ CONFIRMÉ';
+                color = 'var(--neon-orange)';
+            } else if (percentage >= 40) {
+                message = 'En progrès. Revoyez les règles essentielles';
+                rank = '📚 APPRENTI';
+                color = 'var(--neon-yellow)';
+            } else {
+                message = 'Besoin de révision. Consultez le règlement';
+                rank = '🆘 DÉBUTANT';
+                color = 'var(--neon-red)';
+            }
+            
+            document.getElementById('scoreMessage').textContent = message;
+            document.getElementById('scoreMessage').style.color = color;
+            const rankEl = document.getElementById('scoreRank');
+            rankEl.textContent = rank;
+            rankEl.style.background = color;
+            
+            showCategoryAnalysis();
+            showRecommendations();
+            saveHistory();
+        }
+
+        function showCategoryAnalysis() {
+            const container = document.getElementById('categoryBreakdown');
+            container.innerHTML = '';
+            
+            Object.entries(categoryStats).forEach(([cat, stats]) => {
+                const pct = Math.round((stats.correct / stats.total) * 100);
+                let status, colorClass;
+                
+                if (pct >= 80) {
+                    status = 'Maîtrisé';
+                    colorClass = 'good';
+                } else if (pct >= 50) {
+                    status = 'À consolider';
+                    colorClass = 'medium';
+                } else {
+                    status = 'À revoir';
+                    colorClass = 'bad';
+                }
+                
+                const card = document.createElement('div');
+                card.className = `category-card ${colorClass}`;
+                card.innerHTML = `
+                    <div class="category-name">
+                        <span>${cat}</span>
+                        <span class="category-score">${stats.correct}/${stats.total}</span>
+                    </div>
+                    <div class="category-bar">
+                        <div class="category-fill ${colorClass}" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="category-advice">
+                        ${pct}% - ${status}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showRecommendations() {
+            const list = document.getElementById('recList');
+            list.innerHTML = '';
+            
+            const recs = [];
+            
+            Object.entries(categoryStats).forEach(([cat, stats]) => {
+                const pct = (stats.correct / stats.total) * 100;
+                if (pct < 50) {
+                    switch(cat) {
+                        case 'Fear RP':
+                            recs.push("Revoyez la règle Fear RP : coopérez toujours quand votre vie est menacée");
+                            break;
+                        case 'Meta Gaming':
+                            recs.push("Méfiez-vous du Meta Gaming : ne jamais utiliser Discord/stream en jeu");
+                            break;
+                        case 'Power Gaming':
+                            recs.push("Power Gaming : respectez la physique réaliste et vos blessures");
+                            break;
+                        case 'Véhicules':
+                            recs.push("Règles véhicules : VDM interdit, conduite réaliste obligatoire");
+                            break;
+                        case 'Criminalité':
+                            recs.push("Braquages : vérifiez toujours le nombre de policiers et les délais");
+                            break;
+                        case 'Gangs':
+                            recs.push("Guerres de gangs : toujours valider avec le staff avant");
+                            break;
+                        default:
+                            recs.push(`Point faible en ${cat} : consultez le règlement détaillé`);
+                    }
+                }
+            });
+            
+            if (score < currentQuestions.length * 0.5) {
+                recs.unshift("Priorité : Relisez le règlement complet avant de jouer");
+            }
+            
+            if (recs.length === 0) {
+                recs.push("Parfait ! Vous maîtrisez bien les règles. Passez au niveau supérieur !");
+            }
+            
+            recs.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                list.appendChild(li);
+            });
+        }
+
+        function saveHistory() {
+            if (!history[currentDifficulty]) {
+                history[currentDifficulty] = [];
+            }
+            history[currentDifficulty].push({
+                score: score,
+                total: currentQuestions.length,
+                date: new Date().toLocaleDateString(),
+                categories: {...categoryStats}
+            });
+            
+            history[currentDifficulty] = history[currentDifficulty].slice(-5);
+            localStorage.setItem('quizHistory', JSON.stringify(history));
+            
+            showHistory();
+        }
+
+        function showHistory() {
+            const section = document.getElementById('historySection');
+            const grid = document.getElementById('historyGrid');
+            
+            if (Object.keys(history).length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            grid.innerHTML = '';
+            
+            Object.entries(history).forEach(([diff, attempts]) => {
+                const lastAttempt = attempts[attempts.length - 1];
+                const color = diff === 'easy' ? 'var(--neon-green)' : 
+                             diff === 'medium' ? 'var(--neon-orange)' : 'var(--neon-red)';
+                
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.style.borderColor = color;
+                item.innerHTML = `
+                    <div class="history-diff" style="color: ${color}">${diff}</div>
+                    <div class="history-score" style="color: ${color}">
+                        ${lastAttempt.score}/${lastAttempt.total}
+                    </div>
+                    <small style="opacity: 0.7">${lastAttempt.date}</small>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function loadHistory() {
+            if (history && Object.keys(history).length > 0) {
+                showHistory();
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('menu').style.display = 'flex';
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'none';
+            
+            document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        function openLexique() {
+            document.getElementById('lexiqueModal').style.display = 'flex';
+        }
+
+        function closeLexique() {
+            document.getElementById('lexiqueModal').style.display = 'none';
+        }
+
+        // Fermer la modale en cliquant à l'extérieur
+        document.getElementById('lexiqueModal').addEventListener('click', function(e) {
+            if (e.target === this) closeLexique();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            loadHistory();
+        });
+    </script>
+</body>
+</html>
